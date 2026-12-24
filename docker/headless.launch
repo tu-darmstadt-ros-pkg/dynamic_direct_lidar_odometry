@@ -1,0 +1,25 @@
+<launch>
+  <!-- The authors' DOALS.launch without RViz and without the real-time bag player.
+       feed_scans.py plays the bag instead: it sends the next scan only when the
+       odometry node has finished the previous one, so no scan can be dropped. -->
+  <arg name="out"/>
+  <arg name="dynamic" default="true"/>
+  <arg name="threshold" default="0.1"/>
+  <arg name="ang_bottom" default="45"/>
+
+  <include file="$(find dynamic_direct_lidar_odometry)/launch/DOALS.launch">
+    <arg name="rviz" value="false"/>
+    <arg name="play_bag" value="false"/>
+  </include>
+
+  <group ns="ddlo">
+    <param name="printStatus" type="bool" value="true"/>
+    <param name="dynamicDetection" type="bool" value="$(arg dynamic)"/>
+    <param name="odomNode/detection/residuumHeightRatio" type="double" value="$(arg threshold)"/>
+    <param name="odomNode/detection/ang_bottom" type="int" value="$(arg ang_bottom)"/>
+    <!-- The authors' own evaluation output: dynamic point indices and pose of every scan -->
+    <param name="odomNode/evaluation/evaluate" type="bool" value="$(arg dynamic)"/>
+    <param name="odomNode/evaluation/dir" type="str" value="$(arg out)/ddlo_eval"/>
+    <param name="odomNode/evaluation/cfgPath" type="str" value="$(find dynamic_direct_lidar_odometry)/cfg/DOALS.yaml"/>
+  </group>
+</launch>
